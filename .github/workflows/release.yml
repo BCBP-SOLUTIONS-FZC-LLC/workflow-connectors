@@ -110,6 +110,18 @@ jobs:
       GO_PRIVATE_TOKEN: ${{ secrets.GO_PRIVATE_TOKEN }}
       CI_REPO_READ_TOKEN: ${{ secrets.CI_REPO_READ_TOKEN }}
 
+  # OWASP Dependency-Check on go.mod, blocking at CVSS 7.
+  validate-dependencies:
+    name: Validate / Dependencies
+    needs: [verify]
+    uses: ./.github/workflows/validate-dependencies.yml
+    with:
+      ref: ${{ github.event.inputs.tag || github.ref }}
+    secrets:
+      CI_REPO_READ_TOKEN: ${{ secrets.CI_REPO_READ_TOKEN }}
+      GO_PRIVATE_TOKEN: ${{ secrets.GO_PRIVATE_TOKEN }}
+      NVD_API_KEY: ${{ secrets.NVD_API_KEY }}
+
   # ── release-only gate: no incompatible exported-API change in a non-major
   # release (apidiff vs the highest stable tag below this one).
   api-compat:
@@ -296,7 +308,7 @@ jobs:
   publish:
     name: GitHub Release
     runs-on: ubuntu-24.04
-    needs: [verify, validate-test, validate-quality, api-compat, trivy, smoke-tests, build-source-archive]
+    needs: [verify, validate-test, validate-quality, api-compat, trivy, smoke-tests, build-source-archive, validate-dependencies]
     timeout-minutes: 10
     permissions:
       contents: write

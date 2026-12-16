@@ -43,7 +43,7 @@ make cover / cover-func  # test-ci, then the HTML report / per-function summary
 make build             # go build ./... (compile check; there is nothing to ship)
 make ci                # design-sync-check-test + tidy-check + fmt-check + vet + lint + arch-lint + docs-check + docs-compile + ci-scripts-test + test-ci + build
 make docker-up / docker-down   # docker-compose.yml stack (postgres, pgbouncer, valkey, floci) + the valkey-cluster profile (COMPOSE_PROFILE_FLAGS, 3 masters + 3 replicas on WC_VALKEY_CLUSTER_PORTS 57001–57006); down deletes the volumes
-make mod-verify / vuln-check (govulncheck v1.1.4 on ./pkg/...) / godoc (pkgsite on :8080) / install-hooks / clean
+make mod-verify / vuln-check (govulncheck v1.11.0 on ./pkg/...) / godoc (pkgsite on :8080) / install-hooks / clean
 ```
 
 There is **no** coverage-gate Make target: the gate is `.github/scripts/coverage-gate.sh` (CI runs it after `make test-ci`; locally `COVERAGE_THRESHOLD=98 GITHUB_OUTPUT=/dev/null bash .github/scripts/coverage-gate.sh`).

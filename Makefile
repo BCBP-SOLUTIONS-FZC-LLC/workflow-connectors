@@ -56,7 +56,7 @@ TEST_INTERNAL_PKGS := ./pkg/...
 
 COVER_PKG_LIST := $(shell $(GO) list ./pkg/... 2>/dev/null | tr '\n' ',' | sed 's/,$$//')
 
-GOVULNCHECK_VERSION ?= v1.1.4
+GOVULNCHECK_VERSION ?= v1.11.0
 PKGSITE_VERSION     ?= v0.5.0
 
 # golangci-lint is pinned in tools/go.mod, a separate module, so its
