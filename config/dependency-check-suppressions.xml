@@ -289,7 +289,116 @@
   <suppress until="2027-03-16Z">
     <notes>In the module graph only: neither the code nor any test compiles it (go list -deps -test with every build tag). The analyzer lists go list -m all and matches by name. Owner: workflow-connectors maintainers.</notes>
     <packageUrl regex="true">^pkg:golang/modernc\.org/file@.*$</packageUrl>
+    <cve>CVE-2007-1536</cve>
     <cve>CVE-2014-9653</cve>
     <cve>CVE-2019-18218</cve>
+  </suppress>
+  <suppress until="2027-03-16Z">
+    <notes>In the module graph only: neither the code nor any test compiles it (go list -deps -test with every build tag). The analyzer lists go list -m all and matches by name. Owner: workflow-connectors maintainers.</notes>
+    <packageUrl regex="true">^pkg:golang/cloud\.google\.com/go/redis@.*$</packageUrl>
+    <cve>CVE-2022-24735</cve>
+    <cve>CVE-2025-46817</cve>
+    <cve>CVE-2025-46818</cve>
+    <cve>CVE-2025-46819</cve>
+    <cve>CVE-2025-48367</cve>
+    <cve>CVE-2025-49844</cve>
+    <cve>CVE-2026-25243</cve>
+  </suppress>
+  <suppress until="2027-03-16Z">
+    <notes>In the module graph only: neither the code nor any test compiles it (go list -deps -test with every build tag). The analyzer lists go list -m all and matches by name. Owner: workflow-connectors maintainers.</notes>
+    <packageUrl regex="true">^pkg:golang/github\.com/envoyproxy/go\-control\-plane@.*$</packageUrl>
+    <cve>CVE-2026-27706</cve>
+    <cve>CVE-2026-30242</cve>
+    <cve>CVE-2026-30244</cve>
+    <cve>CVE-2026-39374</cve>
+    <cve>CVE-2026-46558</cve>
+  </suppress>
+  <suppress until="2027-03-16Z">
+    <notes>False positive by name. The CVEs affect the Envoy proxy, github.com/envoyproxy/envoy, and CVE-2026-111497 Google's C Brotli decoder. This module holds only the generated Go types of its API. Compiled in. Trivy and govulncheck report nothing for it. Owner: workflow-connectors maintainers.</notes>
+    <packageUrl regex="true">^pkg:golang/github\.com/envoyproxy/go\-control\-plane/envoy@.*$</packageUrl>
+    <cve>CVE-2026-111497</cve>
+    <cve>CVE-2026-26308</cve>
+    <cve>CVE-2026-26310</cve>
+    <cve>CVE-2026-26330</cve>
+    <cve>CVE-2026-47204</cve>
+    <cve>CVE-2026-47220</cve>
+    <cve>CVE-2026-47221</cve>
+    <cve>CVE-2026-47774</cve>
+    <cve>CVE-2026-48042</cve>
+    <cve>CVE-2026-48044</cve>
+    <cve>CVE-2026-48497</cve>
+    <cve>CVE-2026-48706</cve>
+    <cve>CVE-2026-48743</cve>
+    <cve>CVE-2026-73512</cve>
+    <cve>CVE-2026-73513</cve>
+    <cve>CVE-2026-73546</cve>
+    <cve>CVE-2026-73547</cve>
+    <cve>CVE-2026-73548</cve>
+    <cve>CVE-2026-73550</cve>
+    <cve>CVE-2026-73552</cve>
+    <cve>CVE-2026-73553</cve>
+  </suppress>
+  <suppress until="2027-03-16Z">
+    <notes>In the module graph only: neither the code nor any test compiles it (go list -deps -test with every build tag). The analyzer lists go list -m all and matches by name. Owner: workflow-connectors maintainers.</notes>
+    <packageUrl regex="true">^pkg:golang/github\.com/envoyproxy/go\-control\-plane/ratelimit@.*$</packageUrl>
+    <cve>CVE-2026-27706</cve>
+    <cve>CVE-2026-30242</cve>
+    <cve>CVE-2026-30244</cve>
+    <cve>CVE-2026-39374</cve>
+    <cve>CVE-2026-46558</cve>
+  </suppress>
+  <suppress until="2027-03-16Z">
+    <notes>In the module graph only: neither the code nor any test compiles it (go list -deps -test with every build tag). The analyzer lists go list -m all and matches by name. Owner: workflow-connectors maintainers.</notes>
+    <packageUrl regex="true">^pkg:golang/github\.com/mattn/go\-sqlite3@.*$</packageUrl>
+    <cve>CVE-2015-3414</cve>
+    <cve>CVE-2015-3415</cve>
+    <cve>CVE-2015-3416</cve>
+    <cve>CVE-2015-3717</cve>
+    <cve>CVE-2015-5895</cve>
+    <cve>CVE-2017-10989</cve>
+    <cve>CVE-2018-20346</cve>
+    <cve>CVE-2018-20505</cve>
+    <cve>CVE-2018-20506</cve>
+    <cve>CVE-2018-8740</cve>
+    <cve>CVE-2019-19646</cve>
+    <cve>CVE-2020-11655</cve>
+    <cve>CVE-2020-11656</cve>
+    <cve>CVE-2020-13630</cve>
+    <cve>CVE-2022-35737</cve>
+    <cve>CVE-2023-7104</cve>
+    <cve>CVE-2025-6965</cve>
+    <cve>CVE-2025-70873</cve>
+    <cve>CVE-2026-11824</cve>
+    <cve>CVE-2026-119373</cve>
+    <cve>CVE-2026-119374</cve>
+    <cve>CVE-2026-119379</cve>
+    <cve>CVE-2026-119586</cve>
+  </suppress>
+  <suppress until="2027-03-16Z">
+    <notes>In the module graph only: neither the code nor any test compiles it (go list -deps -test with every build tag). The analyzer lists go list -m all and matches by name. Owner: workflow-connectors maintainers.</notes>
+    <packageUrl regex="true">^pkg:golang/modernc\.org/sqlite@.*$</packageUrl>
+    <cve>CVE-2015-3414</cve>
+    <cve>CVE-2015-3415</cve>
+    <cve>CVE-2015-3416</cve>
+    <cve>CVE-2015-3717</cve>
+    <cve>CVE-2015-5895</cve>
+    <cve>CVE-2017-10989</cve>
+    <cve>CVE-2018-20346</cve>
+    <cve>CVE-2018-20505</cve>
+    <cve>CVE-2018-20506</cve>
+    <cve>CVE-2018-8740</cve>
+    <cve>CVE-2019-19646</cve>
+    <cve>CVE-2020-11655</cve>
+    <cve>CVE-2020-11656</cve>
+    <cve>CVE-2020-13630</cve>
+    <cve>CVE-2022-35737</cve>
+    <cve>CVE-2023-7104</cve>
+    <cve>CVE-2025-6965</cve>
+    <cve>CVE-2025-70873</cve>
+    <cve>CVE-2026-11824</cve>
+    <cve>CVE-2026-119373</cve>
+    <cve>CVE-2026-119374</cve>
+    <cve>CVE-2026-119379</cve>
+    <cve>CVE-2026-119586</cve>
   </suppress>
 </suppressions>
