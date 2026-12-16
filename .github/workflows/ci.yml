@@ -4,7 +4,7 @@
 # builds no image. Parallel flow:
 #
 #   validate-test ──────┬──► trivy ─────┐
-#   build-image-cache* ─┘    smoke* ────┤──► pr-summary (PR events only)
+#   build-image* ───────┘    smoke* ────┤──► pr-summary (PR events only)
 #   validate-quality ───────────────────┤
 #   validate-dependencies ──────────────┘
 #
@@ -13,7 +13,7 @@
 #
 # validate-test runs the three suites on the docker-compose stack with -race
 # and the coverage gate, and gates trivy (correctness). validate-quality runs
-# fmt/tidy/vet/lint/arch-lint/docs-check/govulncheck, the SHA-pinning check and,
+# fmt/tidy/vet/lint/docs-check/govulncheck, the SHA-pinning check and,
 # on a PR, the CHANGELOG check and the exported-API changes since the last
 # release (warning only; release.yml blocks on them). trivy scans go.mod/go.sum
 # (filesystem scan — no image), uploads SARIF to the Security tab on main and
@@ -99,7 +99,7 @@ jobs:
   # ── runs in parallel with validate-test + validate-quality ───────────────
   # Placeholder: no Dockerfile exists in this repo. See header comment. Wired
   # where platform-pgcommon's image build sits (gates trivy and smoke), so the two pipelines have the same shape.
-  build-image-cache:
+  build-image:
     name: Build image (cache)
     runs-on: ubuntu-24.04
     if: ${{ !(github.event_name == 'pull_request' && (github.event.pull_request.draft || contains(github.event.pull_request.labels.*.name, 'skip-ci'))) }}
@@ -112,10 +112,10 @@ jobs:
   # Placeholder: no genuine runtime/service surface exists in this repo to
   # smoke-test — it's a library consumed by execution_service's connector
   # worker, not a standalone deployable.
-  smoke-tests:
+  smoke:
     name: Smoke tests
     runs-on: ubuntu-24.04
-    needs: [validate-test, build-image-cache]
+    needs: [validate-test, build-image]
     if: ${{ !(github.event_name == 'pull_request' && (github.event.pull_request.draft || contains(github.event.pull_request.labels.*.name, 'skip-ci'))) }}
     timeout-minutes: 2
     steps:
@@ -126,7 +126,7 @@ jobs:
   trivy:
     name: Trivy CVE scan
     runs-on: ubuntu-24.04
-    needs: [validate-test, build-image-cache]
+    needs: [validate-test, build-image]
     if: ${{ !(github.event_name == 'pull_request' && (github.event.pull_request.draft || contains(github.event.pull_request.labels.*.name, 'skip-ci'))) }}
     timeout-minutes: 15
     permissions:
@@ -241,7 +241,7 @@ jobs:
   pr-summary:
     name: PR summary
     runs-on: ubuntu-24.04
-    needs: [validate-test, validate-quality, trivy, build-image-cache, smoke-tests, validate-dependencies]
+    needs: [validate-test, validate-quality, trivy, build-image, smoke, validate-dependencies]
     if: always() && github.event_name == 'pull_request'
     timeout-minutes: 5
     permissions:

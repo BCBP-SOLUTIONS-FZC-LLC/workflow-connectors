@@ -1,5 +1,5 @@
 # Reusable workflow — quality gate.
-# fmt · tidy · vet · lint (golangci-lint) · arch-lint · docs-check ·
+# fmt · tidy · vet · lint (golangci-lint) · docs-check ·
 # vuln-check · supply-chain checks (SHA-pinned actions) · on a pull request, the
 # CHANGELOG entry and the exported-API report.
 # Called by ci.yml and release.yml. Job name must stay "quality" — combined
@@ -143,19 +143,6 @@ jobs:
 
       - name: Lint
         run: make lint
-
-      # Enforces the core/adapter dependency rules in .go-arch-lint.yml:
-      # registry and shared import nothing, connector cores never import a
-      # cloud SDK, and only provider adapters may.
-      - name: Cache go-arch-lint binary
-        uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
-        with:
-          # Must match arch-lint.sh's GO_ARCH_LINT_DIR default and version.
-          path: ~/.cache/workflow-connectors/go-arch-lint/v1.15.0
-          key: go-arch-lint-${{ runner.os }}-v1.15.0
-
-      - name: Architecture lint
-        run: make arch-lint
 
       # ARCHITECTURE.md embeds each docs/architecture/mermaid/*.mmd diagram
       # verbatim; a diagram edited in one place only fails here.

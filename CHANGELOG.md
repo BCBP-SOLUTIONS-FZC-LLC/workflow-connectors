@@ -18,7 +18,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 - `go.opentelemetry.io/otel/sdk` v1.47.0 (indirect) for CVE-2026-128085, and `golang.org/x/net` v0.64.0.
 - **CI runs OWASP Dependency-Check on `go.mod`** (`validate-dependencies.yml`), as the platform libraries do. A finding of CVSS 7 or above fails the pull request, `main` and the release. A suppression lives only in `config/dependency-check-suppressions.xml`, one CVE at a time, with its reason, owner and an expiry of 16 March 2027. It needs the organization secret `NVD_API_KEY`; a pull request without access to it is skipped with a notice.
-- **A pull request shows only the required checks and the dependency scan.** The CHANGELOG check and the API report are steps of the quality job. The separate `Detect changes`, `API compatibility`, `Lint Dockerfile`, changelog and docs checks are gone, with `detect-changes.sh` and `make ci-scripts-test`, and the scan results reach the Security tab from `main` only. A draft or a pull request labelled `skip-ci` still skips the jobs; one that changes only documentation now runs them.
+- **A pull request shows only the required checks and the dependency scan.** The CHANGELOG check and the API report are steps of the quality job, and the architecture lint is a step of the test job, as in the IAM services. The separate `Detect changes`, `API compatibility`, `Lint Dockerfile`, changelog and docs checks are gone, with `detect-changes.sh` and `make ci-scripts-test`, and the scan results reach the Security tab from `main` only. A draft or a pull request labelled `skip-ci` still skips the jobs; one that changes only documentation now runs them.
 
 ## [2.4.0] - 2026-11-12
 
