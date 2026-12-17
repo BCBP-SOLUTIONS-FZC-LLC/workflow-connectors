@@ -7,6 +7,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Added
+
+- **An accepted `send-email` returns `recipients` and `attachments`.** `attachments` lists each file sent with its `name` and `sha256`, and is empty when there were none. The Tender Service records an automatic send from them. A duplicate of an accepted intent returns `recipients`, and leaves `attachments` out when its request names files, because they are not read again. New output fields only, so the next release is a MINOR.
+
 ### Changed
 
 - The library is built and tested with Go 1.27.5 (`toolchain` in `go.mod`), with golangci-lint v2.16.0 and govulncheck v1.11.0. The `go` directive, the minimum a consumer needs, stays at 1.26.11.

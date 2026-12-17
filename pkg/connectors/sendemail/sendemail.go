@@ -149,7 +149,16 @@ func (s *Connector) Execute(ctx context.Context, input map[string]any) (map[stri
 	// its attachments have since expired, and nothing is downloaded again.
 	intent, duplicate, err := s.reserveIntent(ctx, input)
 	if duplicate != nil {
-		return duplicateResult(*duplicate, shared.StringField(input, "messageKey"))
+		out, err := duplicateResult(*duplicate, shared.StringField(input, "messageKey"))
+		if err == nil {
+			out["recipients"] = []string{receiverEmail}
+			// The attachments may have expired since the accepted send, so
+			// their hashes are not known here.
+			if len(shared.StringSliceField(input, "attachments")) == 0 {
+				out["attachments"] = sentAttachments(nil)
+			}
+		}
+		return out, err
 	}
 	if err != nil {
 		return s.finish(ctx, nil, "", err)
@@ -220,7 +229,21 @@ func (s *Connector) Execute(ctx context.Context, input map[string]any) (map[stri
 	if err != nil {
 		return g.finish("", classifySend(provider, err))
 	}
-	return g.finish(messageID, nil)
+	out, err := g.finish(messageID, nil)
+	out["recipients"] = []string{receiverEmail}
+	out["attachments"] = sentAttachments(attachments)
+	return out, err
+}
+
+// sentAttachments names each file that left with the email and its SHA-256, so
+// a later step can record what was sent without reading the files again.
+func sentAttachments(attachments []EmailAttachment) []map[string]string {
+	out := make([]map[string]string, len(attachments))
+	for i, a := range attachments {
+		sum := sha256.Sum256(a.Content)
+		out[i] = map[string]string{"name": a.Filename, "sha256": hex.EncodeToString(sum[:])}
+	}
+	return out
 }
 
 // guard finishes a call that reserved an intent, and records its outcome if

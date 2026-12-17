@@ -2,6 +2,8 @@ package sendemail_test
 
 import (
 	"context"
+	"crypto/sha256"
+	"encoding/hex"
 	"errors"
 	"testing"
 
@@ -10,6 +12,7 @@ import (
 
 	"github.com/BCBP-SOLUTIONS-FZC-LLC/workflow-connectors/v2/pkg/connectors/docref"
 	"github.com/BCBP-SOLUTIONS-FZC-LLC/workflow-connectors/v2/pkg/connectors/sendemail"
+	"github.com/BCBP-SOLUTIONS-FZC-LLC/workflow-connectors/v2/pkg/connectors/sendintent"
 	"github.com/BCBP-SOLUTIONS-FZC-LLC/workflow-connectors/v2/pkg/connectors/shared"
 )
 
@@ -202,4 +205,51 @@ func TestSendEmail_SameCredentialsDifferentSender_DoesNotShareCachedClient(t *te
 	require.NoError(t, err)
 
 	assert.Len(t, built, 2, "identical credentials but different senderEmail must not share a cached client — the client is bound to a specific impersonated mailbox at construction time")
+}
+
+func TestSendEmail_OutputNamesWhatWasSentToWhom(t *testing.T) {
+	t.Parallel()
+
+	ctx := shared.WithTenant(context.Background(), "t")
+	content := []byte("pdf bytes")
+	sum := sha256.Sum256(content)
+
+	t.Run("a send with an attachment", func(t *testing.T) {
+		t.Parallel()
+		refs := docref.NewMemoryService()
+		ref, err := refs.Create(ctx, "t", "application/pdf", content)
+		require.NoError(t, err)
+		conn := sendemail.New(mockSendEmailProviders(sendemail.NewMockSendEmailClient()), refs)
+
+		out, err := conn.Execute(ctx, emailInput("attachments", []any{ref.ID}))
+		require.NoError(t, err)
+		assert.Equal(t, []string{"b@example.com"}, out["recipients"])
+		assert.Equal(t, []map[string]string{{"name": "attachment-1.pdf", "sha256": hex.EncodeToString(sum[:])}}, out["attachments"])
+	})
+
+	t.Run("a duplicate does not know the hashes of its attachments", func(t *testing.T) {
+		t.Parallel()
+		refs := docref.NewMemoryService()
+		ref, err := refs.Create(ctx, "t", "application/pdf", content)
+		require.NoError(t, err)
+		conn := sendemail.New(mockSendEmailProviders(sendemail.NewMockSendEmailClient()), refs, sendemail.WithSendIntents(sendintent.NewMemoryStore()))
+		input := emailInput("messageKey", "welcome-1")
+		input["attachments"] = []any{ref.ID}
+		_, err = conn.Execute(ctx, input)
+		require.NoError(t, err)
+
+		out, err := conn.Execute(ctx, input)
+		require.NoError(t, err)
+		assert.Equal(t, []string{"b@example.com"}, out["recipients"])
+		assert.NotContains(t, out, "attachments")
+	})
+
+	t.Run("a failed send names nobody", func(t *testing.T) {
+		t.Parallel()
+		conn := sendemail.New(mockSendEmailProviders(sendemail.NewMockSendEmailClient()), docref.NewMemoryService())
+		out, err := conn.Execute(ctx, emailInput("provider", "aws-ses"))
+		require.Error(t, err)
+		assert.NotContains(t, out, "recipients")
+		assert.NotContains(t, out, "attachments")
+	})
 }
