@@ -67,6 +67,8 @@ func sendEmailDefinition() Definition {
 			{Name: "sent", Kind: FieldKindBool},
 			{Name: "messageId", Kind: FieldKindString, Description: "The provider's message ID. On a duplicate of an accepted intent, the one recorded when it was accepted."},
 			{Name: "sentAt", Kind: FieldKindTimestamp, Description: "When the provider accepted the message. On a duplicate of an accepted intent, when that intent was recorded as accepted."},
+			{Name: "recipients", Kind: FieldKindList, Condition: "when the email was accepted", Description: "The addresses the email went to."},
+			{Name: "attachments", Kind: FieldKindList, Condition: "when the email was accepted", Description: "The files sent, each with name and sha256; empty when there were none. Absent on a duplicate of an accepted intent whose request names attachments, because they are not read again."},
 			{Name: "deliveryOutcome", Kind: FieldKindEnum, EnumValues: []string{"accepted", "not_delivered", "unknown"}, Description: "accepted: the provider accepted the message. not_delivered: it definitively did not. unknown: it may have — verify delivery before any resend, which may duplicate the email. Returned with every result, failures included (a failure before sending is not_delivered); on a duplicate it is the existing intent's outcome (pending reports unknown)."},
 			{Name: "sendIntentId", Kind: FieldKindString, Condition: "with messageKey", Description: "The send intent recorded for this request."},
 			{Name: "sendIntentWarning", Kind: FieldKindString, Condition: "with messageKey, when the outcome could not be recorded", Description: "The send intent stays pending: treat the delivery as unknown and verify it before any resend."},

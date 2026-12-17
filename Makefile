@@ -56,7 +56,7 @@ TEST_INTERNAL_PKGS := ./pkg/...
 
 COVER_PKG_LIST := $(shell $(GO) list ./pkg/... 2>/dev/null | tr '\n' ',' | sed 's/,$$//')
 
-GOVULNCHECK_VERSION ?= v1.1.4
+GOVULNCHECK_VERSION ?= v1.11.0
 PKGSITE_VERSION     ?= v0.5.0
 
 # golangci-lint is pinned in tools/go.mod, a separate module, so its
@@ -131,7 +131,6 @@ help:
 	@echo "  make arch-lint       - run go-arch-lint against .go-arch-lint.yml"
 	@echo "  make docs-check      - ARCHITECTURE.md diagrams identical to docs/architecture/mermaid/*.mmd"
 	@echo "  make docs-compile    - the worker skeleton in docs/integration/connector-worker.md compiles"
-	@echo "  make ci-scripts-test - regression tests for the CI scripts (detect-changes.sh)"
 	@echo "  make api-compat      - apidiff vs the last release tag (API_NEW_VERSION=vX.Y.Z: fail unless compatible or a major bump)"
 	@echo "  make test            - unit + postgres + integration tests (requires Docker)"
 	@echo "  make test-ci         - test with race detector + coverage (used in CI)"
@@ -142,7 +141,7 @@ help:
 	@echo "  make build           - compile-check all packages"
 	@echo "  make cover           - coverage HTML report"
 	@echo "  make cover-func      - coverage summary by function"
-	@echo "  make ci              - tidy-check + fmt-check + vet + lint + arch-lint + docs-check + docs-compile + ci-scripts-test + test-ci + build"
+	@echo "  make ci              - tidy-check + fmt-check + vet + lint + arch-lint + docs-check + docs-compile + test-ci + build"
 	@echo "  make docker-up       - start docker-compose.yml (postgres, pgbouncer, valkey, floci, valkey-cluster) and wait until healthy"
 	@echo "  make docker-down     - stop local containers and delete their volumes"
 	@echo "  make mod-verify      - go mod verify"
@@ -224,13 +223,6 @@ docs-check:
 .PHONY: docs-compile
 docs-compile:
 	GO=$(GO) bash scripts/docs_compile.sh
-
-# ci-scripts-test: regression tests for the CI shell scripts (no bats; scratch
-# git repositories): detect-changes.sh's docs-only decision and log
-# sanitising. validate-quality.yml runs the same target. No Docker.
-.PHONY: ci-scripts-test
-ci-scripts-test:
-	bash .github/scripts/detect-changes_test.sh
 
 # api-compat: exported-API diff (golang.org/x/exp/cmd/apidiff, pinned; x/exp
 # has no tags) of the module against the previous stable release tag.
@@ -349,7 +341,7 @@ docker-down:
 # -----------------------------
 
 .PHONY: ci
-ci: design-sync-check-test tidy-check fmt-check vet lint arch-lint docs-check docs-compile ci-scripts-test test-ci build
+ci: design-sync-check-test tidy-check fmt-check vet lint arch-lint docs-check docs-compile test-ci build
 
 # -----------------------------
 # COVERAGE

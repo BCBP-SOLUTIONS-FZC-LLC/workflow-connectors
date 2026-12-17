@@ -15,7 +15,7 @@ name: Validate / Test
         default: ''
       skip:
         description: >-
-          Skip the job (ci.yml: documentation-only change, draft PR or the
+          Skip the job (ci.yml: draft PR or the
           skip-ci label). Skipped here, not at the caller, so the required
           check "<workflow> / <job>" still reports (a skipped job counts as
           success for branch protection).
@@ -156,6 +156,19 @@ jobs:
           path: coverage.out
           if-no-files-found: ignore
           retention-days: 30
+
+      # Enforces the core/adapter dependency rules in .go-arch-lint.yml:
+      # registry and shared import nothing, connector cores never import a
+      # cloud SDK, and only provider adapters may.
+      - name: Cache go-arch-lint binary
+        uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          # Must match arch-lint.sh's GO_ARCH_LINT_DIR default and version.
+          path: ~/.cache/workflow-connectors/go-arch-lint/v1.15.0
+          key: go-arch-lint-${{ runner.os }}-v1.15.0
+
+      - name: Architecture lint
+        run: make arch-lint
 
       - name: Build (compile-check)
         run: make build

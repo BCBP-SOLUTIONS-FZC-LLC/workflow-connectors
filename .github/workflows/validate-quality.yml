@@ -1,6 +1,7 @@
 # Reusable workflow — quality gate.
-# fmt · tidy · vet · lint (golangci-lint) · arch-lint · docs-check ·
-# CI-script tests · vuln-check · supply-chain checks (SHA-pinned actions).
+# fmt · tidy · vet · lint (golangci-lint) · docs-check ·
+# vuln-check · supply-chain checks (SHA-pinned actions) · on a pull request, the
+# CHANGELOG entry and the exported-API report.
 # Called by ci.yml and release.yml. Job name must stay "quality" — combined
 # with the caller job's "Validate / Quality" name it produces the required
 # branch-protection check "Validate / Quality / quality".
@@ -16,7 +17,7 @@ name: Validate / Quality
         default: ''
       skip:
         description: >-
-          Skip the job (ci.yml: documentation-only change, draft PR or the
+          Skip the job (ci.yml: draft PR or the
           skip-ci label). Skipped here, not at the caller, so the required
           check "<workflow> / <job>" still reports (a skipped job counts as
           success for branch protection).
@@ -45,7 +46,7 @@ jobs:
     name: quality
     if: ${{ !inputs.skip }}
     runs-on: ubuntu-24.04
-    timeout-minutes: 15
+    timeout-minutes: 20
     steps:
       - name: Checkout
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
@@ -53,6 +54,20 @@ jobs:
           ref: ${{ inputs.ref || github.ref }}
           persist-credentials: false
           token: ${{ secrets.CI_REPO_READ_TOKEN || github.token }}
+          fetch-depth: 0 # the CHANGELOG and API comparisons read the base branch and the tags
+
+      # A pull request that changes pkg/, go.mod or go.sum adds its CHANGELOG entry.
+      - name: CHANGELOG updated
+        if: github.event_name == 'pull_request'
+        env:
+          BASE_SHA: ${{ github.event.pull_request.base.sha }}
+          HEAD_SHA: ${{ github.event.pull_request.head.sha }}
+        run: |
+          changed="$(git diff --name-only "$BASE_SHA...$HEAD_SHA")"
+          if grep -qE '^(pkg/|go\.mod$|go\.sum$)' <<<"$changed" && ! grep -qx 'CHANGELOG.md' <<<"$changed"; then
+            echo "::error file=CHANGELOG.md,title=CHANGELOG not updated::This pull request changes pkg/, go.mod or go.sum but not CHANGELOG.md. Add an entry under '## [Unreleased]'."
+            exit 1
+          fi
 
       - name: Set up Go
         uses: actions/setup-go@b7ad1dad31e06c5925ef5d2fc7ad053ef454303e # v7.0.0
@@ -129,19 +144,6 @@ jobs:
       - name: Lint
         run: make lint
 
-      # Enforces the core/adapter dependency rules in .go-arch-lint.yml:
-      # registry and shared import nothing, connector cores never import a
-      # cloud SDK, and only provider adapters may.
-      - name: Cache go-arch-lint binary
-        uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
-        with:
-          # Must match arch-lint.sh's GO_ARCH_LINT_DIR default and version.
-          path: ~/.cache/workflow-connectors/go-arch-lint/v1.15.0
-          key: go-arch-lint-${{ runner.os }}-v1.15.0
-
-      - name: Architecture lint
-        run: make arch-lint
-
       # ARCHITECTURE.md embeds each docs/architecture/mermaid/*.mmd diagram
       # verbatim; a diagram edited in one place only fails here.
       - name: Architecture diagrams in sync
@@ -153,12 +155,6 @@ jobs:
       - name: Integration guide skeleton compiles
         run: make docs-compile
 
-      # Regression tests for the CI scripts: detect-changes.sh's docs-only
-      # decision (renames, moves, deletions, spaces, '::' paths) and its log
-      # sanitising. A wrong docs-only verdict would skip every required check.
-      - name: CI script tests
-        run: make ci-scripts-test
-
       - name: Vulnerability check
         run: |
           if ! make vuln-check; then
@@ -166,3 +162,11 @@ jobs:
             exit 1
           fi
 
+      # Warns (never fails) on an incompatible change: the next version is
+      # decided at release time, where release.yml runs the same check blocking.
+      - name: API changes since the last release (apidiff)
+        if: github.event_name == 'pull_request'
+        env:
+          GOPRIVATE: github.com/BCBP-SOLUTIONS-FZC-LLC/*
+          GONOSUMDB: github.com/BCBP-SOLUTIONS-FZC-LLC/*
+        run: make api-compat

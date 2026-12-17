@@ -7,9 +7,26 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [2.5.0] - 2026-12-17
+
+An accepted `send-email` names its recipients and files. Version **2.5.0**: new output fields only, no exported name changes (`make api-compat API_NEW_VERSION=v2.5.0` to confirm), so this is a MINOR. **Upgrade:** none required; a workflow that ignores the new outputs is unaffected.
+
+### Added
+
+- **An accepted `send-email` returns `recipients` and `attachments`.** `attachments` lists each file sent with its `name` and `sha256`, and is empty when there were none. The Tender Service records an automatic send from them. A duplicate of an accepted intent returns `recipients`, and leaves `attachments` out when its request names files, because they are not read again. New output fields only, so the next release is a MINOR.
+
 ### Changed
 
+- The library is built and tested with Go 1.27.5 (`toolchain` in `go.mod`), with golangci-lint v2.16.0 and govulncheck v1.11.0. The `go` directive, the minimum a consumer needs, stays at 1.26.11.
+- `platform-pgcommon/v2` v2.0.1 → v2.2.1, with pgx v5.13.0, and `golang.org/x/oauth2` v0.38.0.
+- LLD copy 1.25 and 8.20.
 - LLD copy 8.18: decision 21 is marked superseded. The Definition Service's alias routes admit the system caller identity under the mesh authorization policy, and the shared token is gone.
+
+### Security
+
+- `go.opentelemetry.io/otel/sdk` v1.47.0 (indirect) for CVE-2026-128085, and `golang.org/x/net` v0.64.0.
+- **CI runs OWASP Dependency-Check on `go.mod`** (`validate-dependencies.yml`), as the platform libraries do. A finding of CVSS 7 or above fails the pull request, `main` and the release. A suppression lives only in `config/dependency-check-suppressions.xml`, one CVE at a time, with its reason, owner and an expiry of 16 March 2027. It needs the organization secret `NVD_API_KEY`; a pull request without access to it is skipped with a notice.
+- **A pull request shows only the required checks and the dependency scan.** The CHANGELOG check and the API report are steps of the quality job, and the architecture lint is a step of the test job, as in the IAM services. The separate `Detect changes`, `API compatibility`, `Lint Dockerfile`, changelog and docs checks are gone, with `detect-changes.sh` and `make ci-scripts-test`, and the scan results reach the Security tab from `main` only. A draft or a pull request labelled `skip-ci` still skips the jobs; one that changes only documentation now runs them.
 
 ## [2.4.0] - 2026-11-12
 

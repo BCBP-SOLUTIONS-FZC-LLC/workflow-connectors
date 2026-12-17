@@ -31,7 +31,6 @@ make arch-lint         # go-arch-lint v1.15.0 (installed into ~/.cache/workflow-
 make design-sync-check # documents kept in the design repository equal their copies (DESIGN_DIR=<checkout>, or GH_TOKEN reads Haroon-BCBP/design; local only, CI does not read the personal design repository); design-sync-check-test is its own test
 make docs-check        # ARCHITECTURE.md mermaid blocks identical to docs/architecture/mermaid/*.mmd (same as CI)
 make docs-compile      # the worker skeleton in docs/integration/connector-worker.md compiles + vets (scripts/docs_compile.sh, same as CI)
-make ci-scripts-test   # detect-changes.sh regression tests (scratch git repos; same as CI)
 make api-compat        # apidiff vs the last stable tag (warns); API_NEW_VERSION=vX.Y.Z fails unless compatible or a major bump
 make test-unit         # ./test/unit/... + ./pkg/... (white-box), no Docker
 make test-postgres     # docker-up, then ./test/postgres/... + ./pkg/connectors/storage/googledrive/... with -tags=integration
@@ -41,9 +40,9 @@ make test-ci           # docker-up, three suites with -race + per-suite coverage
 make race              # docker-up, the three suites with -race (the test-ci internals, without the merge)
 make cover / cover-func  # test-ci, then the HTML report / per-function summary
 make build             # go build ./... (compile check; there is nothing to ship)
-make ci                # design-sync-check-test + tidy-check + fmt-check + vet + lint + arch-lint + docs-check + docs-compile + ci-scripts-test + test-ci + build
+make ci                # design-sync-check-test + tidy-check + fmt-check + vet + lint + arch-lint + docs-check + docs-compile + test-ci + build
 make docker-up / docker-down   # docker-compose.yml stack (postgres, pgbouncer, valkey, floci) + the valkey-cluster profile (COMPOSE_PROFILE_FLAGS, 3 masters + 3 replicas on WC_VALKEY_CLUSTER_PORTS 57001–57006); down deletes the volumes
-make mod-verify / vuln-check (govulncheck v1.1.4 on ./pkg/...) / godoc (pkgsite on :8080) / install-hooks / clean
+make mod-verify / vuln-check (govulncheck v1.11.0 on ./pkg/...) / godoc (pkgsite on :8080) / install-hooks / clean
 ```
 
 There is **no** coverage-gate Make target: the gate is `.github/scripts/coverage-gate.sh` (CI runs it after `make test-ci`; locally `COVERAGE_THRESHOLD=98 GITHUB_OUTPUT=/dev/null bash .github/scripts/coverage-gate.sh`).

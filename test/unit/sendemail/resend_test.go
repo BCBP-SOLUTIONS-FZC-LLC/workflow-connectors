@@ -83,6 +83,8 @@ func TestSendEmail_DuplicateOfAccepted_Succeeds(t *testing.T) {
 		"messageId":       first["messageId"],
 		"sentAt":          accepted.UpdatedAt.UTC(),
 		"deliveryOutcome": "accepted",
+		"recipients":      []string{"b@example.com"},
+		"attachments":     []map[string]string{},
 	}, out)
 	assert.Len(t, client.Sent(), 1, "nothing sent again")
 }

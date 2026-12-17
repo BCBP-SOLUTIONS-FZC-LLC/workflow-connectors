@@ -22,12 +22,15 @@ Still **MAJOR**, whatever the motive: a changed or removed exported identifier o
 
 | Version | Status | Module path |
 |---|---|---|
-| **v2.2.0** | **Current** — released 2026-10-22 (`CHANGELOG.md` `[2.2.0]`) | `github.com/BCBP-SOLUTIONS-FZC-LLC/workflow-connectors/v2` |
+| **v2.5.0** | **Current** — released 2026-12-17 (`CHANGELOG.md` `[2.5.0]`) | `github.com/BCBP-SOLUTIONS-FZC-LLC/workflow-connectors/v2` |
+| v2.4.0 | Released 2026-11-12 (`CHANGELOG.md` `[2.4.0]`) | `github.com/BCBP-SOLUTIONS-FZC-LLC/workflow-connectors/v2` |
+| v2.3.0 | Released 2026-10-27 (`CHANGELOG.md` `[2.3.0]`) | `github.com/BCBP-SOLUTIONS-FZC-LLC/workflow-connectors/v2` |
+| v2.2.0 | Released 2026-10-22 (`CHANGELOG.md` `[2.2.0]`) | `github.com/BCBP-SOLUTIONS-FZC-LLC/workflow-connectors/v2` |
 | v2.1.0 | Released 2026-10-13 (`CHANGELOG.md` `[2.1.0]`) | `github.com/BCBP-SOLUTIONS-FZC-LLC/workflow-connectors/v2` |
 | v2.0.0 | Released 2026-10-10 (`CHANGELOG.md` `[2.0.0]`) | `github.com/BCBP-SOLUTIONS-FZC-LLC/workflow-connectors/v2` |
 | v1.0.0 | Released 2026-10-09; not supported (see `SECURITY.md`) | `github.com/BCBP-SOLUTIONS-FZC-LLC/workflow-connectors` |
 
-Consumers: `go get github.com/BCBP-SOLUTIONS-FZC-LLC/workflow-connectors/v2@v2.2.0` with `GOPRIVATE` set. Next: v2.2.1 for fixes, v2.3.0 for backward-compatible features; changes after v2.2.0 collect under `[Unreleased]`.
+Consumers: `go get github.com/BCBP-SOLUTIONS-FZC-LLC/workflow-connectors/v2@v2.5.0` with `GOPRIVATE` set. Next: v2.5.1 for fixes, v2.6.0 for backward-compatible features; changes after v2.5.0 collect under `[Unreleased]`.
 
 ## Consume a release
 

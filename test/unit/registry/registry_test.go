@@ -163,6 +163,8 @@ func TestAll_FieldContents(t *testing.T) {
 		assert.Equal(t, registry.FieldKindEnum, ct.Kind)
 		assert.ElementsMatch(t, []string{"text/plain", "text/html"}, ct.EnumValues)
 		assert.Equal(t, registry.FieldKindTimestamp, fieldByName(t, out, "sentAt").Kind)
+		assert.Equal(t, registry.FieldKindList, fieldByName(t, out, "recipients").Kind)
+		assert.Equal(t, registry.FieldKindList, fieldByName(t, out, "attachments").Kind)
 	})
 
 	t.Run("rest-call", func(t *testing.T) {

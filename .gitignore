@@ -29,3 +29,6 @@ bin/
 
 # Per-suite coverage profiles (make test-ci merges them into coverage.out)
 .coverage/
+
+# OWASP Dependency-Check report
+/target/
